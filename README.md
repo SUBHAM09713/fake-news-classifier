@@ -19,12 +19,27 @@ The gap between the two scores shows how much of the "accuracy" was really just 
 
 ## Results
 
-_Run `python -m src.train` and `python -m src.train --keep-shortcuts`, then copy the numbers from `models/metrics_*.json` here._
+Held-out test set (8,117 articles):
 
 | Version | Best model | Accuracy | F1 |
 |---|---|---|---|
-| With shortcuts | – | – | – |
-| Clean | – | – | – |
+| With shortcuts | Linear SVM | 97.9% | 0.981 |
+| Clean | Linear SVM | 97.3% | 0.975 |
+
+**Top words the models rely on:**
+
+| | Pushes towards **fake** | Pushes towards **real** |
+|---|---|---|
+| With shortcuts | video, read, *featured image*, *getty*, breaking, watch | *reuters*, *washington reuters*, said, nov, wednesday |
+| Clean | video, read, gop, breaking, watch, didn | said, wednesday, tuesday, thursday, said statement, didnt |
+
+### What the results show
+
+- The leaky model's top words prove the leakage: *reuters* and *featured image / getty* are among its strongest signals.
+- Removing those markers only drops accuracy from 97.9% to 97.3%, but that's **not** because the model is now reading the content. It found **other shortcuts**:
+  - **Reuters house style:** real articles say *"said"* and name the weekday (*"on Wednesday"*); fake ones use *"watch"*, *"breaking"*, *"video"*.
+  - **A formatting artefact:** in fake articles "didn't" becomes `didn` + `t`, but in real ones the apostrophe was already stripped in the source data (`didnt`, `hillarys`, `trumps`). The model partly learns punctuation habits.
+- **Lesson:** ~97% here mostly measures "does this look like Reuters?", not "is this true?". A real-world fake-news detector needs training data from many sources, and testing on a different dataset.
 
 Models compared: Multinomial Naive Bayes, Logistic Regression, Linear SVM. The best one is chosen on the **validation** split, and the **test** split is used only once at the end.
 
@@ -74,6 +89,7 @@ No laptop setup? Everything also runs in Google Colab.
 
 ## Next steps
 
+- [ ] Normalise apostrophes (`didn't` / `didnt`) and drop weekday names to remove the remaining shortcuts, then re-measure
 - [ ] Fine-tune DistilBERT on Colab and compare with TF-IDF
 - [ ] Test on a different dataset (e.g. LIAR) to measure how well it generalises
 - [ ] Deploy on Streamlit Community Cloud

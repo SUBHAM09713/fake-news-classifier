@@ -1,5 +1,14 @@
 # 📰 Fake News Classifier
 
+[![tests](https://github.com/SUBHAM09713/fake-news-classifier/actions/workflows/tests.yml/badge.svg)](https://github.com/SUBHAM09713/fake-news-classifier/actions/workflows/tests.yml)
+
+> **Highlights**
+> - **97.3% accuracy** (F1 0.975) on 8,000+ held-out articles with TF-IDF + Linear SVM
+> - Found and removed **data leakage** (Reuters datelines, image credits), then showed the model *still* relies on source style, with evidence from the learned word weights
+> - Streamlit app that explains **which words** drove each prediction
+>
+> **Tech:** Python · NLP · TF-IDF · scikit-learn · Streamlit · pytest
+
 Classifies a news article as **fake** or **real** using TF-IDF features and linear models, and shows **which words** pushed the prediction each way. Includes a Streamlit app where you can paste any article.
 
 Built with Python, scikit-learn and Streamlit on the [GonzaloA/fake_news](https://huggingface.co/datasets/GonzaloA/fake_news) dataset (~45k English articles, mostly US politics, 2016–2017).

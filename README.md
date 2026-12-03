@@ -13,6 +13,10 @@ Classifies a news article as **fake** or **real** using TF-IDF features and line
 
 Built with Python, scikit-learn and Streamlit on the [GonzaloA/fake_news](https://huggingface.co/datasets/GonzaloA/fake_news) dataset (~45k English articles, mostly US politics, 2016–2017).
 
+![Demo: a made-up sensational article flagged as fake, with the words behind the decision](assets/demo.jpg)
+
+*A made-up clickbait-style article: flagged as fake (93%), with the words that pushed each way.*
+
 ## What's interesting about this project: data leakage
 
 In this dataset, almost all real articles come from **Reuters** and start with a dateline like `WASHINGTON (Reuters) - ...`, while many fake ones end with `Featured image via ...` or contain `pic.twitter.com` links. A model can score close to 100% just by spotting these markers, without understanding the news at all. It would then fail on any article from a different source.

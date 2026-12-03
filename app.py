@@ -1,6 +1,6 @@
 """Streamlit app: paste a news article, get fake/real prediction and the words behind it.
 
-Run:  streamlit run app.py   (train first with `python -m src.train`)
+Run:  streamlit run app.py   (trains the model on first start if it is missing)
 """
 
 from pathlib import Path
@@ -18,13 +18,13 @@ st.title("📰 Fake News Classifier")
 st.caption("TF-IDF + linear model trained on ~45k news articles. "
            "Source clues like '(Reuters)' were removed, so it judges the writing, not the outlet.")
 
-if not MODEL.exists():
-    st.error("Model not found. Run `python -m src.train` first.")
-    st.stop()
-
-
-@st.cache_resource
+@st.cache_resource(show_spinner="First start: downloading 45k articles and training (2-3 minutes)…")
 def load_model():
+    # On a fresh deployment (e.g. Streamlit Cloud) there is no saved model yet:
+    # train the best model from the comparison once and reuse it.
+    if not MODEL.exists():
+        from src.train import train_app_model
+        return train_app_model()
     return joblib.load(MODEL)
 
 

@@ -20,6 +20,19 @@ from src.model import candidate_models, make_pipeline, top_words
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 
 
+def train_app_model(model_name: str = "linear svm"):
+    """Quick path for the app on a fresh deployment: train only the model that
+    won the full comparison (Linear SVM on clean text) and save it.
+    Run `python -m src.train` for the full comparison and metrics."""
+    from sklearn.base import clone
+    train = load_all()["train"]
+    X = [clean(t, True) for t in train["content"]]
+    pipe = make_pipeline(clone(candidate_models()[model_name])).fit(X, train["label"].values)
+    MODELS_DIR.mkdir(exist_ok=True)
+    joblib.dump(pipe, MODELS_DIR / "model_clean.joblib")
+    return pipe
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--keep-shortcuts", action="store_true",
